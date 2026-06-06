@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>グループわけアプリ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f3ee;
+  --surface:#ffffff;
+  --border:#e2ddd5;
+  --text:#1a1814;
+  --text-sub:#7a746a;
+  --text-hint:#b0a99f;
+  --accent:#2d6a4f;
+  --accent-light:#e8f4ee;
+  --accent-text:#1a4032;
+  --danger:#c0392b;
+  --danger-light:#fdf0ef;
+  --info:#1a5276;
+  --info-light:#eaf0f8;
+  --radius:10px;
+  --radius-lg:14px;
+}
+body{
+  font-family:'Noto Sans JP',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  font-size:14px;
+  line-height:1.6;
+}
+header{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:14px 24px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.logo-icon{
+  width:34px;height:34px;
+  background:var(--accent);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:18px;flex-shrink:0;
+}
+header h1{font-size:16px;font-weight:700;letter-spacing:.02em}
+header span{font-size:12px;color:var(--text-sub);margin-left:4px}
+.main{max-width:780px;margin:0 auto;padding:24px 16px}
+.tabs{
+  display:flex;gap:4px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:5px;
+  margin-bottom:20px;
+}
+.tab{
+  flex:1;text-align:center;padding:8px 4px;
+  border:none;background:none;
+  border-radius:8px;
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:13px;font-weight:500;
+  color:var(--text-sub);cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.tab.active{background:var(--accent);color:#fff}
+.tab:hover:not(.active){background:var(--bg);color:var(--text)}
+.section{display:none}.section.active{display:block}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:12px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.card-title{font-size:15px;font-weight:700}
+.badge{font-size:11px;background:var(--accent-light);color:var(--accent-text);border-radius:20px;padding:2px 10px;font-weight:500}
+
+/* inputs & buttons */
+input[type=text]{
+  width:100%;padding:9px 12px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:13px;color:var(--text);
+  background:var(--surface);
+  outline:none;transition:border .15s;
+}
+input[type=text]:focus{border-color:var(--accent)}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.row input{flex:1}
+.btn{
+  font-family:'Noto Sans JP',sans-serif;
+  border:none;border-radius:var(--radius);
+  padding:9px 16px;font-size:13px;font-weight:500;
+  cursor:pointer;transition:opacity .15s,transform .1s;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--text-sub)}
+.btn-ghost:hover{background:var(--bg);color:var(--text)}
+.btn-danger-ghost{background:none;border:none;color:var(--text-hint);font-size:12px;padding:4px 8px;cursor:pointer;border-radius:6px;font-family:'Noto Sans JP',sans-serif}
+.btn-danger-ghost:hover{background:var(--danger-light);color:var(--danger)}
+.btn-big{width:100%;padding:13px;font-size:15px;font-weight:700;border-radius:var(--radius-lg);letter-spacing:.03em}
+
+/* chips */
+.chips{min-height:36px;display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:20px;padding:4px 10px;font-size:12px;
+}
+.chip-del{background:none;border:none;cursor:pointer;color:var(--text-hint);font-size:14px;line-height:1;padding:0 1px}
+.chip-del:hover{color:var(--danger)}
+
+/* absent toggles */
+.absent-grid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.absent-toggle{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:20px;
+  border:1px solid var(--border);background:var(--surface);
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .15s;color:var(--text);
+  font-family:'Noto Sans JP',sans-serif;
+}
+.absent-toggle.absent{
+  background:var(--danger-light);border-color:var(--danger);
+  color:var(--danger);text-decoration:line-through;
+}
+.absent-count{font-size:12px;color:var(--text-hint);margin-top:4px}
+
+/* confetti */
+.confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;pointer-events:none;z-index:9999;animation:confetti-fall linear forwards}
+@keyframes confetti-fall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+/* shuffle rolling animation */
+.rolling{animation:roll .08s ease-in-out infinite alternate}
+@keyframes roll{from{transform:scale(1)}to{transform:scale(1.04)}}
+.btn-big.shuffling{background:var(--accent);opacity:.8;pointer-events:none}
+.size-label{font-size:13px;color:var(--text-sub);white-space:nowrap}
+.size-btn{
+  width:52px;height:38px;
+  border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--surface);font-size:14px;font-weight:700;
+  cursor:pointer;color:var(--text-sub);
+  transition:all .15s;font-family:'Noto Sans JP',sans-serif;
+}
+.size-btn.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.size-btn:hover:not(.sel){background:var(--bg);color:var(--text)}
+select{
+  padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);
+  font-family:'Noto Sans JP',sans-serif;font-size:13px;
+  background:var(--surface);color:var(--text);
+  cursor:pointer;outline:none;
+}
+select:focus{border-color:var(--accent)}
+
+/* results */
+.result-wrap{margin-top:18px}
+.group-row{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;
+  animation:fadeIn .3s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.gnum{
+  font-size:11px;font-weight:700;color:var(--accent);
+  background:var(--accent-light);border-radius:6px;
+  padding:4px 8px;white-space:nowrap;min-width:56px;text-align:center;
+}
+.gnames{display:flex;flex-wrap:wrap;gap:6px}
+.gchip{
+  background:var(--bg);border-radius:20px;
+  padding:5px 14px;font-size:13px;font-weight:500;
+  border:1px solid var(--border);
+}
+.note{
+  font-size:12px;background:var(--info-light);color:var(--info);
+  border-radius:var(--radius);padding:10px 14px;margin-top:8px;
+  border-left:3px solid var(--info);
+}
+.empty{text-align:center;padding:32px 16px;color:var(--text-sub)}
+.empty-icon{font-size:36px;margin-bottom:8px}
+
+/* history */
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px}
+.hist-meta{font-size:11px;color:var(--text-hint);margin-bottom:5px}
+.hist-body{font-size:13px;color:var(--text-sub);line-height:1.8}
+.hist-g{color:var(--text);font-weight:500}
+
+.no-class-note{font-size:12px;color:var(--text-sub);background:var(--bg);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-icon">🎲</div>
+  <div>
+    <h1>グループわけアプリ <span>にほんごきょうしつ用</span></h1>
+  </div>
+</header>
+<div class="main">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('manage')">📋 なまえリスト</button>
+    <button class="tab" onclick="switchTab('pair')">🔀 ペアを作る</button>
+    <button class="tab" onclick="switchTab('history')">📜 きろく</button>
+  </div>
+
+  <!-- 名簿管理 -->
+  <div id="sec-manage" class="section active">
+    <div class="row" style="margin-bottom:16px">
+      <input type="text" id="new-class-name" placeholder="クラスの名前（れい：Aクラス、月曜日の午前）" onkeydown="if(event.key==='Enter')addClass()">
+      <button class="btn btn-primary" onclick="addClass()">＋ クラスを作る</button>
+    </div>
+    <div id="class-list"></div>
+  </div>
+
+  <!-- ペア作成 -->
+  <div id="sec-pair" class="section">
+    <div class="card" style="margin-bottom:16px">
+      <div style="margin-bottom:12px">
+        <label style="font-size:13px;color:var(--text-sub);display:block;margin-bottom:6px">クラスを選ぶ</label>
+        <select id="pair-class-sel" onchange="renderPairPreview()" style="width:100%"></select>
+      </div>
+      <div class="size-row">
+        <span class="size-label">グループは何人？</span>
+        <button class="size-btn sel" onclick="setSize(2)">2人</button>
+        <button class="size-btn" onclick="setSize(3)">3人</button>
+        <button class="size-btn" onclick="setSize(4)">4人</button>
+      </div>
+      <div id="absent-section" style="display:none;border-top:1px solid var(--border);padding-top:12px;margin-top:4px">
+        <div style="font-size:13px;color:var(--text-sub);margin-bottom:6px">😴 今日休みの人（おしてください）</div>
+        <div class="absent-grid" id="absent-grid"></div>
+        <div class="absent-count" id="absent-count"></div>
+      </div>
+      <div id="pair-preview"></div>
+    </div>
+    <button class="btn btn-primary btn-big" onclick="makePairs()">🎲 シャッフルする！</button>
+    <div id="pair-result"></div>
+  </div>
+
+  <!-- 履歴 -->
+  <div id="sec-history" class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span style="font-size:13px;color:var(--text-sub)">これまでのグループわけ</span>
+      <button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="clearHistory()">きろくをけす</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('pairmaker-v2') || '{"classes":{}}');
+let hist = JSON.parse(localStorage.getItem('pairmaker-hist') || '[]');
+let gSize = 2;
+let absentSet = new Set();
+
+function save(){ localStorage.setItem('pairmaker-v2', JSON.stringify(data)); }
+function saveHist(){ localStorage.setItem('pairmaker-hist', JSON.stringify(hist)); }
+
+function switchTab(t){
+  ['manage','pair','history'].forEach((n,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',n===t);
+    document.getElementById('sec-'+n).classList.toggle('active',n===t);
+  });
+  if(t==='pair') renderPairSection();
+  if(t==='history') renderHistory();
+}
+
+function addClass(){
+  const inp = document.getElementById('new-class-name');
+  const name = inp.value.trim();
+  if(!name) return;
+  if(data.classes[name]){ alert('このクラスはもうあります'); return; }
+  data.classes[name] = [];
+  save(); inp.value=''; renderManage();
+}
+
+function deleteClass(cn){
+  if(!confirm(`「${cn}」をけしますか？`)) return;
+  delete data.classes[cn]; save(); renderManage();
+}
+
+function addStudent(cn){
+  const inp = document.getElementById('inp-'+CSS.escape(cn));
+  const raw = inp.value.trim();
+  if(!raw) return;
+  const lines = raw.split(/[\n\r]+/).map(s=>s.trim()).filter(Boolean);
+  const hasSlash = lines.some(l=>l.includes('/'));
+  lines.forEach(line=>{
+    if(hasSlash){
+      // スプレッドシート貼り付けモード：スラッシュのある行だけ処理
+      if(!line.includes('/')) return;
+      const after = line.slice(line.lastIndexOf('/')+1).trim();
+      const katakana = after.match(/[\u30A0-\u30FF]+/g);
+      const name = katakana ? katakana.join('') : after;
+      if(name && !data.classes[cn].includes(name)) data.classes[cn].push(name);
+    } else {
+      // 直接入力モード：カンマ・読点・スペース区切り
+      line.split(/[、,，\s　\t]+/).map(s=>s.trim()).filter(Boolean).forEach(n=>{
+        if(!data.classes[cn].includes(n)) data.classes[cn].push(n);
+      });
+    }
+  });
+  save(); inp.value=''; renderManage();
+}
+
+function removeStudent(cn, name){
+  data.classes[cn] = data.classes[cn].filter(n=>n!==name);
+  save(); renderManage();
+}
+
+function renderManage(){
+  const el = document.getElementById('class-list');
+  const cls = Object.keys(data.classes);
+  if(!cls.length){
+    el.innerHTML='<div class="empty"><div class="empty-icon">📚</div><div>まだクラスがありません。<br>上のボタンでクラスをつくってください。</div></div>';
+    return;
+  }
+  el.innerHTML = cls.map(cn=>{
+    const id = CSS.escape(cn);
+    return `<div class="card">
+      <div class="card-header">
+        <span class="card-title">${e(cn)}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge">${data.classes[cn].length}人</span>
+          <button class="btn-danger-ghost" onclick="deleteClass('${esc(cn)}')">🗑 けす</button>
+        </div>
+      </div>
+      <div class="chips">${data.classes[cn].map(n=>`<span class="chip">${e(n)}<button class="chip-del" onclick="removeStudent('${esc(cn)}','${esc(n)}')">×</button></span>`).join('')}</div>
+      <div style="display:flex;gap:8px;align-items:flex-start;margin:0">
+        <textarea id="inp-${id}" rows="3" placeholder="名前を入力してください&#10;・スプレッドシートからそのままコピペできます&#10;・カンマ・読点・スペースで区切ってもOK" style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-family:'Noto Sans JP',sans-serif;font-size:13px;color:var(--text);background:var(--surface);outline:none;resize:vertical;line-height:1.6"></textarea>
+        <button class="btn btn-primary" onclick="addStudent('${esc(cn)}')" style="align-self:flex-end">追加する</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPairSection(){
+  const sel = document.getElementById('pair-class-sel');
+  const cls = Object.keys(data.classes);
+  const prev = sel.value;
+  sel.innerHTML = cls.length
+    ? cls.map(c=>`<option value="${e(c)}" ${c===prev?'selected':''}>${e(c)}</option>`).join('')
+    : '<option value="">（クラスがありません）</option>';
+  absentSet = new Set();
+  renderPairPreview();
+}
+
+function renderPairPreview(){
+  const cn = document.getElementById('pair-class-sel').value;
+  const absentSec = document.getElementById('absent-section');
+  const el = document.getElementById('pair-preview');
+  if(!cn||!data.classes[cn]){el.innerHTML='';absentSec.style.display='none';return;}
+  const names = data.classes[cn];
+  if(!names.length){el.innerHTML='<div style="font-size:12px;color:var(--text-hint);padding:8px 0">まだ学生がいません</div>';absentSec.style.display='none';return;}
+
+  // absent toggles
+  absentSec.style.display='block';
+  const grid = document.getElementById('absent-grid');
+  grid.innerHTML = names.map(n=>`<button class="absent-toggle${absentSet.has(n)?' absent':''}" onclick="toggleAbsent('${esc(n)}')">${absentSet.has(n)?'😴 ':''} ${e(n)}</button>`).join('');
+  const absCnt = absentSet.size;
+  const presentCnt = names.length - absCnt;
+  document.getElementById('absent-count').textContent = absCnt>0 ? `出席：${presentCnt}人　お休み：${absCnt}人` : `ぜんいん出席しています（${names.length}人）`;
+
+  // present preview
+  const present = names.filter(n=>!absentSet.has(n));
+  el.innerHTML = `<div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;font-size:12px;color:var(--text-sub);margin-bottom:4px">シャッフルする人（${present.length}人）</div>`
+    + '<div class="chips" style="margin:0">'
+    + (present.length ? present.map(n=>`<span class="chip">${e(n)}</span>`).join('') : '<span style="color:var(--text-hint);font-size:12px">出席している学生がいません</span>')
+    + '</div>';
+}
+
+function toggleAbsent(name){
+  if(absentSet.has(name)) absentSet.delete(name);
+  else absentSet.add(name);
+  renderPairPreview();
+}
+
+function setSize(s){
+  gSize=s;
+  document.querySelectorAll('.size-btn').forEach((b,i)=>b.classList.toggle('sel',[2,3,4][i]===s));
+}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+// --- サウンド（Web Audio API）---
+let audioCtx = null;
+function getCtx(){ if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+
+function playTick(freq=440, vol=0.12, type='sine'){
+  try{
+    const ctx=getCtx();
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.08);
+    o.start(); o.stop(ctx.currentTime+0.09);
+  }catch(e){}
+}
+
+function playDrum(){
+  try{
+    const ctx=getCtx();
+    const buf=ctx.createBuffer(1,ctx.sampleRate*0.1,ctx.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+    const src=ctx.createBufferSource(), g=ctx.createGain();
+    src.buffer=buf; src.connect(g); g.connect(ctx.destination);
+    g.gain.value=0.4; src.start();
+  }catch(e){}
+}
+
+function playFanfare(){
+  try{
+    const ctx=getCtx();
+    const melody=[523,659,784,659,784,1047];
+    melody.forEach((freq,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type='triangle'; o.frequency.value=freq;
+      const t=ctx.currentTime+i*0.13;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(0.28,t+0.04);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.28);
+      o.start(t); o.stop(t+0.3);
+    });
+  }catch(e){}
+}
+
+function launchConfetti(){
+  const colors=['#2d6a4f','#52b788','#f4a261','#e76f51','#e9c46a','#264653','#a8dadc','#457b9d','#e63946'];
+  const shapes=['◆','★','●','▲','■','🎉','✨'];
+  for(let i=0;i<120;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.textContent=shapes[Math.floor(Math.random()*shapes.length)];
+    el.style.cssText=`
+      left:${Math.random()*100}vw;top:-20px;
+      color:${colors[Math.floor(Math.random()*colors.length)]};
+      font-size:${10+Math.random()*18}px;
+      animation-duration:${1.5+Math.random()*2}s;
+      animation-delay:${Math.random()*0.8}s;
+      width:auto;height:auto;background:none;
+    `;
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+// ドキドキ演出オーバーレイ
+function showDokidokiOverlay(present, onDone){
+  const TOTAL = 6000 + Math.random()*3000; // 6〜9秒
+  const overlay = document.createElement('div');
+  overlay.id='doki-overlay';
+  overlay.style.cssText=`
+    position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:1000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:'Noto Sans JP',sans-serif;
+  `;
+
+  const title=document.createElement('div');
+  title.style.cssText='color:#fff;font-size:22px;font-weight:700;margin-bottom:28px;letter-spacing:.1em;opacity:.85';
+  title.textContent='🎲 グループをきめています…';
+
+  const roulette=document.createElement('div');
+  roulette.style.cssText=`
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    max-width:480px;margin-bottom:32px;min-height:80px;align-items:center;
+  `;
+
+  const bar=document.createElement('div');
+  bar.style.cssText='width:280px;height:8px;background:rgba(255,255,255,0.15);border-radius:8px;overflow:hidden;margin-bottom:16px';
+  const barFill=document.createElement('div');
+  barFill.style.cssText='height:100%;width:0%;background:linear-gradient(90deg,#52b788,#e9c46a);border-radius:8px;transition:width .1s';
+  bar.appendChild(barFill);
+
+  const countdown=document.createElement('div');
+  countdown.style.cssText='color:rgba(255,255,255,0.5);font-size:13px;letter-spacing:.05em';
+
+  overlay.append(title, roulette, bar, countdown);
+  document.body.appendChild(overlay);
+
+  const start=Date.now();
+  let phase='fast'; // fast → slow → reveal
+  let tickInterval=60;
+  let tickTimer;
+
+  const messages=['🔀 まぜています！','💨 まぜまぜ…','🎯 もうすぐ！','⏳ あとすこし…','🎰 きまった！？'];
+  let msgIdx=0;
+
+  function doTick(){
+    const elapsed=Date.now()-start;
+    const progress=Math.min(elapsed/TOTAL,1);
+    barFill.style.width=(progress*100)+'%';
+
+    // フェーズ切替
+    if(progress<0.5) { phase='fast'; tickInterval=55; }
+    else if(progress<0.8) { phase='mid'; tickInterval=110; }
+    else { phase='slow'; tickInterval=220; }
+
+    // メッセージ更新
+    const newMsg=messages[Math.min(Math.floor(progress*messages.length),messages.length-1)];
+    if(title.textContent!==newMsg) title.textContent=newMsg;
+
+    // ルーレット表示
+    const tmp=shuffle(present);
+    roulette.innerHTML=tmp.map((n,i)=>{
+      const hue=Math.floor(Math.random()*360);
+      return `<span style="
+        background:hsl(${hue},60%,45%);color:#fff;
+        border-radius:20px;padding:6px 14px;font-size:14px;font-weight:700;
+        transform:scale(${0.9+Math.random()*0.2});
+        display:inline-block;transition:all .05s;
+      ">${e(n)}</span>`;
+    }).join('');
+
+    // 効果音
+    if(phase==='fast') playTick(200+Math.random()*400, 0.08);
+    else if(phase==='mid') playTick(300+Math.random()*300, 0.10);
+    else { playTick(440+Math.random()*200, 0.13); playDrum(); }
+
+    if(progress>=1){
+      clearTimeout(tickTimer);
+      overlay.style.transition='opacity .4s';
+      overlay.style.opacity='0';
+      setTimeout(()=>{ overlay.remove(); onDone(); },400);
+      return;
+    }
+    tickTimer=setTimeout(doTick, tickInterval);
+  }
+
+  doTick();
+}
+
+function makePairs(){
+  const cn = document.getElementById('pair-class-sel').value;
+  if(!cn||!data.classes[cn]||!data.classes[cn].length){ alert('学生がいません'); return; }
+  const present = data.classes[cn].filter(n=>!absentSet.has(n));
+  if(present.length < 2){ alert('2人以上えらんでください'); return; }
+
+  const btn = document.querySelector('.btn-big');
+  btn.classList.add('shuffling');
+  btn.textContent='🎲 シャッフル中…';
+
+  showDokidokiOverlay(present, ()=>{
+    btn.classList.remove('shuffling');
+    btn.textContent='🎲 シャッフルする！';
+
+    const names = shuffle(present);
+    const groups=[];
+    for(let i=0;i<names.length;i+=gSize) groups.push(names.slice(i,i+gSize));
+    let note='';
+    if(groups.length>1 && groups[groups.length-1].length<gSize){
+      const extra = groups.pop();
+      extra.forEach((n,i)=>groups[i%groups.length].push(n));
+      note = `※ ${extra.join('・')}さんはほかのグループに入ります`;
+    }
+    const absentNote = absentSet.size>0 ? `（お休み：${[...absentSet].join('・')}）` : '';
+    const ts = new Date().toLocaleString('ja-JP',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    hist.unshift({ts,cn,gSize,groups,note,absentNote});
+    if(hist.length>100) hist=hist.slice(0,100);
+    saveHist();
+
+    const resultEl = document.getElementById('pair-result');
+    resultEl.innerHTML = '<div class="result-wrap">'
+      + groups.map((g,i)=>`<div class="group-row" style="animation-delay:${i*0.07}s"><div class="gnum">グループ ${i+1}</div><div class="gnames">${g.map(n=>`<span class="gchip">${e(n)}</span>`).join('')}</div></div>`).join('')
+      + (note?`<div class="note">ℹ️ ${e(note)}</div>`:'')
+      + (absentNote?`<div class="note" style="border-left-color:#b0a99f;background:var(--bg);color:var(--text-sub)">😴 ${e(absentNote)}</div>`:'')
+      + '</div>';
+
+    playFanfare();
+    launchConfetti();
+  });
+}
+
+function renderHistory(){
+  const el = document.getElementById('history-list');
+  if(!hist.length){el.innerHTML='<div class="empty"><div class="empty-icon">📜</div><div>まだきろくがありません</div></div>';return;}
+  el.innerHTML = hist.map(h=>`
+    <div class="hist-item">
+      <div class="hist-meta">${h.ts}｜${e(h.cn)}｜${h.gSize}人グループ</div>
+      <div class="hist-body">${h.groups.map((g,i)=>`<span class="hist-g">G${i+1}: ${g.join('・')}</span>`).join('　')}</div>
+      ${h.note?`<div style="font-size:11px;color:var(--text-sub);margin-top:4px">${e(h.note)}</div>`:''}
+      ${h.absentNote?`<div style="font-size:11px;color:var(--text-hint);margin-top:2px">${e(h.absentNote)}</div>`:''}
+    </div>`).join('');
+}
+
+function clearHistory(){
+  if(!confirm('きろくをぜんぶけしますか？')) return;
+  hist=[]; saveHist(); renderHistory();
+}
+
+function e(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function esc(s){ return String(s).replace(/'/g,"\\'"); }
+
+renderManage();
+</script>
+</body>
+</html>
